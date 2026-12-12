@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="EmergencyCare icon">
+  <defs>
+    <linearGradient id="ecBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f4c81"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#ecBg)"/>
+  <path d="M32 10l18 7v14c0 11.4-7.7 21.8-18 24.8C21.7 52.8 14 42.4 14 31V17l18-7z" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+  <rect x="29" y="21" width="6" height="20" rx="1.5" fill="#ffffff"/>
+  <rect x="22" y="28" width="20" height="6" rx="1.5" fill="#ffffff"/>
+</svg>

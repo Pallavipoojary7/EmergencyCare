@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EmergencyCare – Smart Emergency Assistance: quick access to emergency numbers, GPS location sharing, nearby hospitals via OpenStreetMap, first aid guides, and safety tips." />
+  <title>EmergencyCare – Smart Emergency Assistance</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate icon" href="favicon.ico" />
+
+  <!-- Leaflet CSS for OpenStreetMap integration -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"></path>
+              <path d="M12 8v8"></path>
+              <path d="M8 12h8"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>EmergencyCare</strong>
+            <small>Smart Assistance</small>
+          </span>
+        </a>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" type="button" data-nav="dashboard" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+          <span>Home Dashboard</span>
+        </button>
+
+        <button class="nav-item nav-item--sos" type="button" data-nav="sos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          <span>SOS Emergency</span>
+          <span class="nav-badge">GPS</span>
+        </button>
+
+        <button class="nav-item" type="button" data-nav="contacts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+          <span>Emergency Contacts</span>
+        </button>
+
+        <button class="nav-item" type="button" data-nav="hospitals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Nearby Hospitals</span>
+        </button>
+
+        <button class="nav-item" type="button" data-nav="first-aid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5v8"></path><path d="M8 9h8"></path></svg>
+          <span>First Aid Guide</span>
+        </button>
+
+        <button class="nav-item" type="button" data-nav="tips">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>
+          <span>Emergency Tips</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-call-card">
+          <p class="sidebar-call-title">Life-threatening emergency?</p>
+          <p class="sidebar-call-sub">Call local emergency services directly. No automated dispatch is connected.</p>
+          <a href="tel:112" class="btn btn-danger btn-sm btn-block" data-call-number="112">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            Call 112 Now
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="page-heading">
+            <h1 id="topbar-title">Home Dashboard</h1>
+            <p id="topbar-subtitle">Quick emergency tools, location sharing, and care guidance</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Global Quick Search -->
+          <div class="global-search" role="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              id="global-search-input"
+              type="search"
+              placeholder="Search contacts, first aid, tips..."
+              aria-label="Search contacts, first aid guides, and emergency tips"
+              autocomplete="off"
+            />
+            <button id="global-search-clear" class="search-clear-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+            <div id="global-search-results" class="search-dropdown" role="listbox" hidden></div>
+          </div>
+
+          <!-- Network & GPS Status Pills -->
+          <div id="network-status-pill" class="status-pill status-pill--online" title="Browser network connection status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="network-status-text">Online</span>
+          </div>
+
+          <button id="topbar-sos-btn" class="btn btn-danger btn-sm" type="button" data-nav="sos">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            SOS Tools
+          </button>
+        </div>
+      </header>
+
+      <!-- Offline Warning Banner -->
+      <div id="offline-banner" class="offline-banner" role="alert" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span>You appear to be offline. First aid guides, emergency numbers, and saved tips remain available, while live OpenStreetMap hospital queries require an internet connection.</span>
+      </div>
+
+      <!-- Main Views -->
+      <main id="main-content" class="main-content">
+
+        <!-- 1. HOME DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view active" aria-labelledby="dashboard-welcome-title">
+          <!-- Welcome Hero -->
+          <div class="hero-card">
+            <div class="hero-content">
+              <div class="hero-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                EmergencyCare Smart Assistance
+              </div>
+              <h2 id="dashboard-welcome-title">Fast, clear emergency support when every second counts</h2>
+              <p class="hero-description">
+                Access emergency helpline numbers, capture and share your live GPS coordinates, explore nearby hospitals on OpenStreetMap, and follow verified basic first aid steps.
+              </p>
+              <div class="hero-notice" role="note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                <span><strong>Important:</strong> This web app runs locally in your browser with no dispatch backend. Always dial <strong>112</strong> or <strong>108</strong> directly to reach emergency responders.</span>
+              </div>
+              <div class="hero-actions">
+                <button id="home-sos-btn" class="btn btn-danger btn-lg" type="button" data-nav="sos">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                  Open SOS &amp; Share Location
+                </button>
+                <button class="btn btn-outline-light btn-lg" type="button" data-nav="hospitals">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                  Find Nearby Hospitals
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-status-panel">
+              <div class="status-card">
+                <div class="status-card-header">
+                  <span>Location Readiness</span>
+                  <span id="dashboard-gps-badge" class="pill pill--neutral">Not Requested</span>
+                </div>
+                <p id="dashboard-gps-summary" class="status-card-text">
+                  Grant location permission when needed to view your exact coordinates and nearby hospitals.
+                </p>
+                <button id="dashboard-locate-btn" class="btn btn-primary btn-sm btn-block" type="button">
+                  Check My GPS Coordinates
+                </button>
+              </div>
+
+              <div class="status-card status-card--compact">
+                <div class="status-card-header">
+                  <span>Primary Emergency</span>
+                  <span class="pill pill--red">24/7 Active</span>
+                </div>
+                <div class="quick-dial-row">
+                  <a href="tel:112" class="quick-dial-chip" data-call-number="112">Call 112</a>
+                  <a href="tel:108" class="quick-dial-chip" data-call-number="108">Call 108</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Access Emergency Services -->
+          <div class="section-header">
+            <div>
+              <h3>Quick Access Emergency Services</h3>
+              <p>Tap to dial directly on supported devices or copy the helpline number</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" data-nav="contacts">
+              View All Contacts &rarr;
+            </button>
+          </div>
+
+          <div id="dashboard-contacts-grid" class="contacts-grid contacts-grid--compact">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Core Modules Overview -->
+          <div class="section-header">
+            <div>
+              <h3>Smart Assistance Tools</h3>
+              <p>Explore hospitals, basic first aid steps, and emergency preparedness tips</p>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <article class="feature-card">
+              <div class="feature-icon feature-icon--red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              </div>
+              <h4>SOS Location Sharing</h4>
+              <p>Request GPS permission, inspect exact latitude/longitude and accuracy, and share your map link via Copy, SMS, WhatsApp, or Email.</p>
+              <button class="btn btn-outline-primary btn-sm" type="button" data-nav="sos">Open SOS Tools</button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon feature-icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              </div>
+              <h4>Nearby Hospitals Map</h4>
+              <p>View your position on OpenStreetMap and discover nearby hospitals and clinics with distance and directions.</p>
+              <button class="btn btn-outline-primary btn-sm" type="button" data-nav="hospitals">Explore Hospitals</button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon feature-icon--teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+              </div>
+              <h4>First Aid Guide</h4>
+              <p>Step-by-step basic guidance for burns, minor cuts, nosebleeds, choking, and unconsciousness with red-flag warnings.</p>
+              <button class="btn btn-outline-primary btn-sm" type="button" data-nav="first-aid">Read First Aid</button>
+            </article>
+
+            <article class="feature-card">
+              <div class="feature-icon feature-icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path></svg>
+              </div>
+              <h4>Safety &amp; Preparedness</h4>
+              <p>Practical emergency tips and an interactive readiness checklist stored locally in your browser.</p>
+              <button class="btn btn-outline-primary btn-sm" type="button" data-nav="tips">View Tips &amp; Checklist</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- 2. SOS EMERGENCY VIEW -->
+        <section id="view-sos" class="view" aria-labelledby="sos-view-title" hidden>
+          <div class="alert-banner alert-banner--warning" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <div>
+              <strong>Honest Emergency Notice — No Automated Dispatch:</strong>
+              EmergencyCare does <strong>not</strong> connect to a dispatch server and does <strong>not</strong> automatically send SOS alerts to police, ambulance, or fire services. Use this page to capture your GPS coordinates, share them with trusted contacts, and directly call <strong>112</strong> or <strong>108</strong>.
+            </div>
+          </div>
+
+          <div class="sos-layout">
+            <!-- Left: Big SOS Button & Direct Call Actions -->
+            <div class="card sos-trigger-card">
+              <h2 id="sos-view-title">SOS Location &amp; Quick Call</h2>
+              <p class="muted-text">Press the button below to request your device's current GPS coordinates so you can read them to an operator or share them immediately.</p>
+
+              <div class="sos-button-wrap">
+                <button id="sos-main-btn" class="sos-big-btn" type="button" aria-describedby="sos-btn-helper">
+                  <span class="sos-big-ring" aria-hidden="true"></span>
+                  <span class="sos-big-label">SOS</span>
+                  <span class="sos-big-sublabel">Get My Location</span>
+                </button>
+              </div>
+              <p id="sos-btn-helper" class="sos-helper-text">Requests browser geolocation permission only — nothing is transmitted automatically.</p>
+
+              <div class="sos-direct-calls">
+                <h3>Call Emergency Services Directly</h3>
+                <div class="sos-call-buttons">
+                  <a href="tel:112" class="btn btn-danger" data-call-number="112">Call 112 (Emergency)</a>
+                  <a href="tel:108" class="btn btn-primary" data-call-number="108">Call 108 (Ambulance)</a>
+                  <a href="tel:101" class="btn btn-outline-primary" data-call-number="101">Call 101 (Fire)</a>
+                  <a href="tel:181" class="btn btn-outline-primary" data-call-number="181">Call 181 (Women)</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Coordinates & Share Options -->
+            <div class="card sos-location-card">
+              <div class="card-header-row">
+                <div>
+                  <h3>Your Current Coordinates</h3>
+                  <p class="muted-text">Read or share exact coordinates with responders or family</p>
+                </div>
+                <span id="sos-location-badge" class="pill pill--neutral">Waiting</span>
+              </div>
+
+              <!-- Error / Guidance Message -->
+              <div id="sos-error-box" class="inline-alert inline-alert--error" role="alert" hidden></div>
+
+              <!-- Coordinates Grid -->
+              <div class="coords-grid">
+                <div class="coord-box">
+                  <span class="coord-label">Latitude</span>
+                  <strong id="sos-lat" class="coord-value">—</strong>
+                </div>
+                <div class="coord-box">
+                  <span class="coord-label">Longitude</span>
+                  <strong id="sos-lng" class="coord-value">—</strong>
+                </div>
+                <div class="coord-box">
+                  <span class="coord-label">Accuracy</span>
+                  <strong id="sos-accuracy" class="coord-value">—</strong>
+                </div>
+                <div class="coord-box">
+                  <span class="coord-label">Captured At</span>
+                  <strong id="sos-timestamp" class="coord-value">—</strong>
+                </div>
+              </div>
+
+              <div class="coord-actions-row">
+                <button id="sos-refresh-btn" class="btn btn-primary btn-sm" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  Refresh GPS
+                </button>
+                <button id="sos-clear-btn" class="btn btn-ghost btn-sm" type="button" disabled>Clear Coordinates</button>
+                <button id="sos-open-hospitals-btn" class="btn btn-outline-primary btn-sm" type="button" data-nav="hospitals">View on Hospitals Map</button>
+              </div>
+
+              <hr class="divider" />
+
+              <!-- Share Options -->
+              <div class="share-section">
+                <h4>Share Your Location</h4>
+                <p class="muted-text">Choose how to share your coordinates and map link with a trusted contact:</p>
+
+                <div class="share-preview-wrap">
+                  <label for="sos-share-preview" class="sr-only">Location message preview</label>
+                  <textarea id="sos-share-preview" class="share-preview" rows="3" readonly placeholder="Request your location first to generate a shareable coordinate message and map link..."></textarea>
+                </div>
+
+                <div class="share-buttons-grid">
+                  <button id="share-copy-coords-btn" class="btn btn-outline-primary btn-sm" type="button" disabled>
+                    Copy Coordinates
+                  </button>
+                  <button id="share-copy-msg-btn" class="btn btn-outline-primary btn-sm" type="button" disabled>
+                    Copy Full Message
+                  </button>
+                  <button id="share-native-btn" class="btn btn-primary btn-sm" type="button" disabled>
+                    Share via Device
+                  </button>
+                  <a id="share-sms-link" class="btn btn-outline-primary btn-sm is-disabled" href="#" aria-disabled="true">
+                    Share via SMS
+                  </a>
+                  <a id="share-whatsapp-link" class="btn btn-outline-primary btn-sm is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+                    Share via WhatsApp
+                  </a>
+                  <a id="share-email-link" class="btn btn-outline-primary btn-sm is-disabled" href="#" aria-disabled="true">
+                    Share via Email
+                  </a>
+                  <a id="share-osm-link" class="btn btn-ghost btn-sm is-disabled" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true">
+                    Open in OpenStreetMap
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. EMERGENCY CONTACTS VIEW -->
+        <section id="view-contacts" class="view" aria-labelledby="contacts-view-title" hidden>
+          <div class="view-toolbar card">
+            <div>
+              <h2 id="contacts-view-title">Emergency Contacts</h2>
+              <p class="muted-text">Verified national emergency helpline numbers with one-tap call and copy actions.</p>
+            </div>
+            <div class="toolbar-controls">
+              <div class="input-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="contacts-search-input" type="search" placeholder="Search contacts or numbers..." aria-label="Search emergency contacts" />
+              </div>
+              <div class="filter-pills" role="group" aria-label="Filter contacts by category">
+                <button class="filter-pill active" type="button" data-contact-filter="all">All</button>
+                <button class="filter-pill" type="button" data-contact-filter="medical">Medical</button>
+                <button class="filter-pill" type="button" data-contact-filter="general">General</button>
+                <button class="filter-pill" type="button" data-contact-filter="fire">Fire</button>
+                <button class="filter-pill" type="button" data-contact-filter="helpline">Helpline</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="contacts-grid" class="contacts-grid">
+            <!-- Populated by JS -->
+          </div>
+          <div id="contacts-empty" class="empty-state card" hidden>
+            <p>No emergency contacts match your search.</p>
+            <button id="contacts-reset-filter-btn" class="btn btn-outline-primary btn-sm" type="button">Show All Contacts</button>
+          </div>
+        </section>
+
+        <!-- 4. NEARBY HOSPITALS VIEW -->
+        <section id="view-hospitals" class="view" aria-labelledby="hospitals-view-title" hidden>
+          <div class="view-toolbar card">
+            <div>
+              <h2 id="hospitals-view-title">Nearby Hospitals &amp; Clinics</h2>
+              <p class="muted-text">Powered by OpenStreetMap &amp; Overpass API. Displays your location and real nearby medical facilities.</p>
+            </div>
+            <div class="toolbar-controls">
+              <button id="hospitals-locate-btn" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                Use My Location
+              </button>
+              <label class="select-wrap">
+                <span class="sr-only">Search radius</span>
+                <select id="hospitals-radius-select" aria-label="Search radius">
+                  <option value="2000">Within 2 km</option>
+                  <option value="5000" selected>Within 5 km</option>
+                  <option value="10000">Within 10 km</option>
+                </select>
+              </label>
+              <label class="select-wrap">
+                <span class="sr-only">Facility type</span>
+                <select id="hospitals-type-select" aria-label="Facility type filter">
+                  <option value="all" selected>All Facilities</option>
+                  <option value="hospital">Hospitals Only</option>
+                  <option value="clinic">Clinics Only</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Manual City / Area Fallback Search + Hospital Filter -->
+          <div class="hospitals-search-bar card">
+            <form id="manual-area-form" class="manual-area-form">
+              <label for="manual-area-input" class="sr-only">Search city or area if GPS is unavailable</label>
+              <input
+                id="manual-area-input"
+                type="text"
+                placeholder="GPS blocked or exploring? Enter a city, neighborhood, or landmark..."
+              />
+              <button class="btn btn-outline-primary btn-sm" type="submit">Search Area</button>
+            </form>
+            <div class="input-with-icon hospital-filter-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input id="hospitals-filter-input" type="search" placeholder="Filter listed hospitals by name..." aria-label="Filter listed hospitals by name" />
+            </div>
+          </div>
+
+          <!-- Location / API Error Banner -->
+          <div id="hospitals-status-banner" class="inline-alert" role="status" hidden></div>
+
+          <div class="hospitals-workspace">
+            <!-- Map Container -->
+            <div class="card map-card">
+              <div id="hospitals-map" class="hospitals-map" role="region" aria-label="OpenStreetMap showing your location and nearby hospitals">
+                <div class="map-placeholder">
+                  <p>Click <strong>Use My Location</strong> or search a city/area above to load OpenStreetMap and nearby hospitals.</p>
+                </div>
+              </div>
+              <div class="map-footer">
+                <span id="map-center-label" class="muted-text">No location selected yet</span>
+                <a id="map-external-osm" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" class="link-inline">Open in OpenStreetMap &nearr;</a>
+              </div>
+            </div>
+
+            <!-- Hospitals Results List -->
+            <div class="card hospitals-list-card">
+              <div class="card-header-row">
+                <h3>Facilities Found</h3>
+                <span id="hospitals-count-badge" class="pill pill--blue">0</span>
+              </div>
+              <div id="hospitals-list" class="hospitals-list">
+                <div class="empty-state">
+                  <p>Allow location access or search an area to explore nearby hospitals from OpenStreetMap.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. FIRST AID GUIDE VIEW -->
+        <section id="view-first-aid" class="view" aria-labelledby="first-aid-view-title" hidden>
+          <div class="alert-banner alert-banner--danger" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <div>
+              <strong>Medical Emergency Warning:</strong>
+              This guide provides basic first aid information only and does not replace professional medical care. <strong>Contact emergency services immediately (112 or 108)</strong> for severe burns, uncontrolled bleeding, difficulty breathing, choking in an unresponsive person, suspected spinal injury, or unconsciousness.
+            </div>
+            <a href="tel:108" class="btn btn-danger btn-sm" data-call-number="108">Call 108</a>
+          </div>
+
+          <div class="view-toolbar card">
+            <div>
+              <h2 id="first-aid-view-title">First Aid Guide</h2>
+              <p class="muted-text">Clear, practical steps for common emergencies while awaiting professional help.</p>
+            </div>
+            <div class="toolbar-controls">
+              <div class="input-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="first-aid-search-input" type="search" placeholder="Search first aid topics..." aria-label="Search first aid topics" />
+              </div>
+            </div>
+          </div>
+
+          <div id="first-aid-grid" class="first-aid-grid">
+            <!-- Populated by JS -->
+          </div>
+          <div id="first-aid-empty" class="empty-state card" hidden>
+            <p>No first aid topics match your search.</p>
+            <button id="first-aid-reset-btn" class="btn btn-outline-primary btn-sm" type="button">Show All Topics</button>
+          </div>
+        </section>
+
+        <!-- 6. EMERGENCY TIPS VIEW -->
+        <section id="view-tips" class="view" aria-labelledby="tips-view-title" hidden>
+          <div class="view-toolbar card">
+            <div>
+              <h2 id="tips-view-title">Emergency Tips &amp; Preparedness</h2>
+              <p class="muted-text">Essential safety guidance and a personal readiness checklist saved locally on your device.</p>
+            </div>
+            <div class="toolbar-controls">
+              <div class="input-with-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="tips-search-input" type="search" placeholder="Search safety tips..." aria-label="Search emergency tips" />
+              </div>
+              <div class="filter-pills" role="group" aria-label="Filter safety tips by category">
+                <button class="filter-pill active" type="button" data-tip-filter="all">All</button>
+                <button class="filter-pill" type="button" data-tip-filter="Medical">Medical</button>
+                <button class="filter-pill" type="button" data-tip-filter="Fire">Fire</button>
+                <button class="filter-pill" type="button" data-tip-filter="Road">Road</button>
+                <button class="filter-pill" type="button" data-tip-filter="Personal">Personal</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tips-layout">
+            <div id="tips-grid" class="tips-grid">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Interactive Readiness Checklist -->
+            <aside class="card checklist-card" aria-labelledby="checklist-title">
+              <div class="card-header-row">
+                <div>
+                  <h3 id="checklist-title">Preparedness Checklist</h3>
+                  <p class="muted-text">Saved locally in your browser</p>
+                </div>
+                <span id="checklist-progress-pill" class="pill pill--blue">0 / 0</span>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="checklist-progress-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <ul id="readiness-checklist" class="checklist-list">
+                <!-- Populated by JS -->
+              </ul>
+              <button id="reset-checklist-btn" class="btn btn-ghost btn-sm btn-block" type="button">Reset Checklist</button>
+            </aside>
+          </div>
+          <div id="tips-empty" class="empty-state card" hidden>
+            <p>No safety tips match your search.</p>
+            <button id="tips-reset-btn" class="btn btn-outline-primary btn-sm" type="button">Show All Tips</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
+    <button class="bottom-nav-item active" type="button" data-nav="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+      <span>Home</span>
+    </button>
+    <button class="bottom-nav-item bottom-nav-item--sos" type="button" data-nav="sos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <span>SOS</span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="contacts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+      <span>Contacts</span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="hospitals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      <span>Hospitals</span>
+    </button>
+    <button class="bottom-nav-item" type="button" data-nav="first-aid">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+      <span>First Aid</span>
+    </button>
+  </nav>
+
+  <!-- First Aid Detail Modal -->
+  <div id="first-aid-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span id="modal-severity-badge" class="pill">First Aid</span>
+          <h3 id="modal-title">Topic Title</h3>
+        </div>
+        <button id="modal-close-btn" class="icon-btn" type="button" aria-label="Close first aid details">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <a href="tel:108" class="btn btn-danger btn-sm" data-call-number="108">Call 108 (Ambulance)</a>
+        <a href="tel:112" class="btn btn-outline-primary btn-sm" data-call-number="112">Call 112 (Emergency)</a>
+        <button id="modal-done-btn" class="btn btn-primary btn-sm" type="button">Close Guide</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Scripts -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+    defer
+  ></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/notifications.js" defer></script>
+  <script src="js/location.js" defer></script>
+  <script src="js/hospitals.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
