@@ -42,31 +42,57 @@
       state.status = "requesting";
       state.errorMessage = "";
 
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const data = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-            accuracy: Math.round(position.coords.accuracy || 0),
-            timestamp: new Date(position.timestamp || Date.now())
-          };
-          state.coords = data;
-          state.status = "granted";
-          state.errorMessage = "";
-          resolve(data);
-        },
-        (err) => {
-          const msg = getErrorMessage(err);
-          state.status = "error";
-          state.errorMessage = msg;
-          reject(new Error(msg));
-        },
+      const finish = (position) => {
+        const data = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy: Math.round(position.coords.accuracy || 0),
+          timestamp: new Date(position.timestamp || Date.now())
+        };
+        state.coords = data;
+        state.status = "granted";
+        state.errorMessage = "";
+        resolve(data);
+      };
+
+      const fail = (err) => {
+        const msg = getErrorMessage(err);
+        state.status = "error";
+        state.errorMessage = msg;
+        reject(new Error(msg));
+      };
+
+      // First try a precise GPS fix. If the device cannot get one in time (indoors,
+      // weak signal), retry once with the faster network/Wi-Fi based position.
+      const attempt = (settings, isRetry) => {
+        navigator.geolocation.getCurrentPosition(
+          finish,
+          (err) => {
+            const canRetry =
+              !isRetry && err && (err.code === 2 || err.code === 3) && err.code !== 1;
+            if (canRetry) {
+              setTimeout(() => {
+                attempt(
+                  { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
+                  true
+                );
+              }, 300);
+              return;
+            }
+            fail(err);
+          },
+          settings
+        );
+      };
+
+      attempt(
         {
           enableHighAccuracy: true,
-          timeout: 12000,
-          maximumAge: 15000,
+          timeout: 15000,
+          maximumAge: 0,
           ...options
-        }
+        },
+        false
       );
     });
   }
